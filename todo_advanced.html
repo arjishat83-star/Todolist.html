@@ -1,0 +1,207 @@
+<!DOCTYPE html><!DOCTYPE html>
+<!-- Version 2.0 - Advanced with Projects -->
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>To-Do List App</title>
+    <style>
+        /* --- CSS STYLES --- */
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f4f4;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+        }
+        .container {
+            background: #fff;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            width: 100%;
+            max-width: 350px;
+        }
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-top: 0;
+        }
+        .input-group {
+            display: flex;
+            margin-bottom: 20px;
+        }
+        #taskInput {
+            flex: 1;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            margin-right: 5px;
+            font-size: 16px;
+        }
+        button {
+            padding: 10px 15px;
+            cursor: pointer;
+            border: none;
+            border-radius: 4px;
+            font-size: 16px;
+        }
+        #addTaskBtn {
+            background-color: #4CAF50;
+            color: white;
+        }
+        #resetButton {
+            background-color: #f44336;
+            color: white;
+            width: 100%;
+            margin-top: 10px;
+        }
+        ul {
+            list-style-type: none;
+            padding: 0;
+        }
+        li {
+            display: flex;
+            align-items: center;
+            padding: 10px;
+            border-bottom: 1px solid #eee;
+        }
+        li input[type="checkbox"] {
+            margin-right: 10px;
+        }
+        li span {
+            flex-grow: 1;
+        }
+        .delete-btn {
+            background-color: #ff5252;
+            color: white;
+            padding: 5px 10px;
+            border-radius: 3px;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>To-Do List</h1>
+        <div class="input-group">
+            <input type="text" id="taskInput" placeholder="Enter a new task">
+            <button id="addTaskBtn">Add Task</button>
+        </div>
+        <ul id="taskList"></ul>
+        <button id="resetButton">Reset All</button>
+    </div>
+
+    <script>
+        // --- JAVASCRIPT --- //
+        // Wait for the page to fully load before running the script
+        document.addEventListener('DOMContentLoaded', function() {
+            // 1. GET ALL THE ELEMENTS FROM HTML
+            const taskInput = document.getElementById("taskInput");
+            const addTaskBtn = document.getElementById("addTaskBtn");
+            const taskList = document.getElementById("taskList");
+            const resetBtn = document.getElementById("resetButton");
+
+            // 2. Load tasks from localStorage
+            let tasks = JSON.parse(localStorage.getItem("tasks")) || [];
+
+            // 3. Display the loaded tasks on the screen
+            tasks.forEach(task => addTaskToDOM(task.text, task.completed));
+
+            // 4. EVENT LISTENER FOR THE "ADD" BUTTON
+            addTaskBtn.addEventListener("click", function() {
+                const taskText = taskInput.value.trim();
+                if (taskText !== "") {
+                    addTaskToDOM(taskText, false);
+                    tasks.push({ text: taskText, completed: false });
+                    saveTasks();
+                    taskInput.value = "";
+                    taskInput.focus();
+                } else {
+                    alert("Please enter a task!");
+                }
+            });
+
+            // 5. EVENT LISTENER FOR THE "RESET ALL" BUTTON
+            resetBtn.addEventListener("click", resetAllTasks);
+
+            // 6. FUNCTION TO ADD A TASK TO THE WEBPAGE
+            function addTaskToDOM(taskText, isCompleted) {
+                const li = document.createElement("li");
+                
+                // Create the checkbox
+                const checkbox = document.createElement("input");
+                checkbox.type = "checkbox";
+                checkbox.checked = isCompleted;
+                
+                // Create the task text
+                const textSpan = document.createElement("span");
+                textSpan.textContent = taskText;
+                if (isCompleted) {
+                    textSpan.style.textDecoration = "line-through";
+                    textSpan.style.color = "#ccc";
+                }
+                
+                // Create the delete button
+                const deleteBtn = document.createElement("button");
+                deleteBtn.textContent = "Delete";
+                deleteBtn.classList.add("delete-btn");
+                
+                // Add functionality to the checkbox
+                checkbox.addEventListener('change', function() {
+                    if (this.checked) {
+                        textSpan.style.textDecoration = "line-through";
+                        textSpan.style.color = "#ccc";
+                    } else {
+                        textSpan.style.textDecoration = "none";
+                        textSpan.style.color = "#000";
+                    }
+                    // Update the task in the array
+                    tasks = tasks.map(t => {
+                        if (t.text === taskText) {
+                            return { ...t, completed: this.checked };
+                        }
+                        return t;
+                    });
+                    saveTasks();
+                });
+                
+                // Add functionality to the delete button
+                deleteBtn.addEventListener('click', function() {
+                    if (confirm('Are you sure you want to delete this task?')) {
+                        li.remove();
+                        tasks = tasks.filter(t => t.text !== taskText);
+                        saveTasks();
+                    }
+                });
+                
+                // Put everything into the list item
+                li.appendChild(checkbox);
+                li.appendChild(textSpan);
+                li.appendChild(deleteBtn);
+                
+                // Add the list item to the list
+                taskList.appendChild(li);
+            }
+
+            // 7. FUNCTION TO SAVE TASKS TO LOCALSTORAGE
+            function saveTasks() {
+                localStorage.setItem("tasks", JSON.stringify(tasks));
+            }
+
+            // 8. RESET ALL FUNCTION
+            function resetAllTasks() {
+                const userConfirmed = confirm("Are you sure you want to delete ALL tasks? This cannot be undone.");
+                if (userConfirmed) {
+                    taskList.innerHTML = '';
+                    tasks = [];
+                    localStorage.removeItem('tasks');
+                }
+            }
+        });
+    </script>
+</body>
+</html>
